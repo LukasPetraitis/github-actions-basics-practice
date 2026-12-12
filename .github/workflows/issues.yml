@@ -1,0 +1,29 @@
+name: Issue Events
+
+on: issues
+
+jobs:
+  output-event:
+    runs-on: ubuntu-latest
+    steps:
+      # Event values go through env vars, not straight into the script,
+      # so text in an issue title or body can't run as shell commands.
+      - name: Print issue summary
+        env:
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          STATE: ${{ github.event.issue.state }}
+          URL: ${{ github.event.issue.html_url }}
+        run: |
+          echo "Action: $ACTION"
+          echo "Issue:  #$NUMBER - $TITLE"
+          echo "Author: $AUTHOR"
+          echo "State:  $STATE"
+          echo "URL:    $URL"
+
+      - name: Print full event payload
+        env:
+          EVENT: ${{ toJSON(github.event) }}
+        run: echo "$EVENT"
